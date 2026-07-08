@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lab door — The Human Reason</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23B0873B'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' fill='%23fff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/marked.min.js"></script>
+<script src="assets/purify.min.js"></script>
+<style>
+  .admin-wrap{max-width:960px;margin:40px auto;padding:0 28px;position:relative;z-index:1}
+  .panel{padding:34px;margin-bottom:22px}
+  .panel h2{font-family:'Fraunces';font-weight:400;font-size:28px;color:var(--navy);margin-bottom:6px}
+  .panel .sub{font-size:14px;color:var(--navy-soft);margin-bottom:22px}
+  label{display:block;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--navy-soft);margin:16px 0 6px}
+  input[type=text],input[type=password],input[type=date],input[type=number],select,textarea{
+    width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.75);font-family:'Inter';font-size:15px;color:var(--ink);outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+  textarea{resize:vertical;line-height:1.6}
+  #f_body{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:14px;min-height:420px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  .btnbar{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;align-items:center}
+  .btn-danger{background:none;border:1px solid rgba(180,60,60,.4);color:#a33;padding:13px 22px;border-radius:13px;font-weight:500;font-size:14.5px;cursor:pointer;font-family:inherit;margin-left:auto}
+  .btn-danger:hover{background:rgba(180,60,60,.06)}
+  .msg{padding:12px 16px;border-radius:12px;font-size:14px;margin-top:16px;display:none}
+  .msg.ok{background:rgba(47,125,84,.1);color:#2f7d54;display:block}
+  .msg.err{background:rgba(180,60,60,.08);color:#a33;display:block}
+  .msg.busy{background:rgba(176,135,59,.1);color:var(--gold);display:block}
+  .postrow{display:flex;align-items:center;gap:14px;padding:15px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+  .postrow:hover .t{color:var(--gold)}
+  .postrow .t{font-family:'Fraunces';font-size:18px;color:var(--navy);flex:1}
+  .postrow .d{font-size:12.5px;color:var(--navy-soft);white-space:nowrap}
+  .checkline{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13.5px;color:var(--navy-soft)}
+  .checkline input{width:auto}
+  .keyhelp{font-size:13px;color:var(--navy-soft);background:rgba(27,42,74,.05);border-radius:12px;padding:14px 16px;margin-top:20px;line-height:1.7}
+  .keyhelp a{color:var(--gold)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .tbtn{padding:7px 13px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.6);
+    font-size:12.5px;font-weight:500;color:var(--navy-soft);cursor:pointer;font-family:inherit}
+  .tbtn:hover{border-color:var(--gold);color:var(--gold)}
+  #preview{display:none;background:rgba(255,255,255,.75);border:1px solid var(--line);border-radius:12px;padding:24px 28px;min-height:420px}
+  .hidden{display:none !important}
+  .signout{font-size:13px;color:var(--navy-soft);cursor:pointer;background:none;border:none;font-family:inherit;text-decoration:underline}
+  .deploy-note{font-size:12.5px;color:var(--navy-soft)}
+  @media(max-width:700px){.row,.row3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <div class="blob a"></div>
+  <div class="blob b"></div>
+  <div class="blob d"></div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><span class="mark">R</span> The Human Reason <span style="font-family:Inter;font-size:12px;color:var(--gold);font-weight:600;letter-spacing:.1em;margin-left:4px">LAB DOOR</span></a>
+      <div class="nav-links">
+        <a href="index.html" target="_blank">View site ↗</a>
+        <button class="signout hidden" id="signout">Sign out</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="admin-wrap">
+
+    <!-- ===== KEY SCREEN ===== -->
+    <div class="glass panel" id="keyscreen">
+      <h2>Owner key</h2>
+      <p class="sub">This door only opens for you. Paste your key to write, edit, and publish.</p>
+      <label for="keyinput">Your key</label>
+      <input type="password" id="keyinput" placeholder="github_pat_…" autocomplete="off">
+      <div class="checkline"><input type="checkbox" id="remember"> <span>Remember on this device (only tick on your own computer)</span></div>
+      <div class="btnbar"><button class="btn-primary" id="unlock">Unlock the lab</button></div>
+      <div class="msg" id="keymsg"></div>
+      <div class="keyhelp">
+        <b>Lost your key?</b> Make a new one at GitHub → Settings → Developer settings → Fine-grained tokens.
+        Give it access to only the <b>site repository</b>, with <b>Contents: Read and write</b>. Paste it here. Nothing else needed.
+      </div>
+    </div>
+
+    <!-- ===== POST LIST ===== -->
+    <div class="glass panel hidden" id="listscreen">
+      <h2>Your investigations</h2>
+      <p class="sub">Click one to edit, or start a new question.</p>
+      <div id="postlist"></div>
+      <div class="btnbar">
+        <button class="btn-primary" id="newpost">+ New investigation</button>
+        <button class="btn-ghost" id="editabout">Edit the About page</button>
+      </div>
+      <div class="msg" id="listmsg"></div>
+    </div>
+
+    <!-- ===== EDITOR ===== -->
+    <div class="glass panel hidden" id="editscreen">
+      <h2 id="edittitle">New investigation</h2>
+      <p class="sub" id="editsub">Fill in the question card, write the piece, hit publish.</p>
+
+      <div id="metafields">
+        <label>Title (the headline of the piece)</label>
+        <input type="text" id="f_title" placeholder="Why $9.99 still works on me">
+        <label>The question (what you were genuinely wondering — shows on the card)</label>
+        <input type="text" id="f_question" placeholder="Why does $9.99 still beat $10, even when we know the trick?">
+        <div class="row3">
+          <div>
+            <label>Category (one or two words)</label>
+            <input type="text" id="f_category" placeholder="Pricing" list="catlist">
+            <datalist id="catlist"></datalist>
+          </div>
+          <div>
+            <label>Method</label>
+            <select id="f_method">
+              <option>Research</option><option>Experiment</option><option>Interview</option>
+              <option>Book</option><option>Teardown</option><option>Essay</option><option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="f_status">
+              <option value="wondering">Still wondering</option>
+              <option value="answered">Answered</option>
+            </select>
+          </div>
+        </div>
+        <div class="row3">
+          <div><label>Date</label><input type="date" id="f_date"></div>
+          <div><label>Read time (minutes)</label><input type="number" id="f_minutes" min="1" placeholder="8"></div>
+          <div><label>Web address name (auto)</label><input type="text" id="f_slug" placeholder="auto-generated"></div>
+        </div>
+        <label>One-line summary (shows under the title on the homepage)</label>
+        <input type="text" id="f_summary" placeholder="I priced the same download three ways to 300 people and watched what happened.">
+        <label>Cover image (optional — shows on the card and top of the article)</label>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input type="text" id="f_cover" placeholder="No cover yet — upload one →" readonly style="flex:1">
+          <button class="tbtn" id="coverbtn" style="white-space:nowrap">Upload cover</button>
+          <button class="tbtn" id="coverclear" style="white-space:nowrap">Remove</button>
+        </div>
+      </div>
+
+      <label>The piece (Markdown — use the buttons if you're unsure)</label>
+      <div class="toolbar">
+        <button class="tbtn" data-md="## ">Heading</button>
+        <button class="tbtn" data-md="**bold**">Bold</button>
+        <button class="tbtn" data-md="*italic*">Italic</button>
+        <button class="tbtn" data-md="> ">Quote</button>
+        <button class="tbtn" data-md="- ">List</button>
+        <button class="tbtn" data-md="[link text](https://)">Link</button>
+        <button class="tbtn" data-md="&#10;<aside class=&quot;pullquote&quot;>The line you want to stand out.</aside>&#10;">✦ Pull quote</button>
+        <button class="tbtn" id="imgbtn">📷 Insert image</button>
+        <button class="tbtn" id="previewbtn">👁 Preview</button>
+      </div>
+      <textarea id="f_body" placeholder="Start with why you wondered about this…"></textarea>
+      <div id="preview" class="article"></div>
+      <input type="file" id="imgfile" accept="image/*" class="hidden">
+
+      <div class="btnbar">
+        <button class="btn-primary" id="save">Publish</button>
+        <button class="btn-ghost" id="back">← All investigations</button>
+        <span class="deploy-note">Changes appear on the live site about a minute after publishing.</span>
+        <button class="btn-danger hidden" id="delete">Delete</button>
+      </div>
+      <div class="msg" id="editmsg"></div>
+    </div>
+
+  </div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  const C = window.THR_CONFIG;
+  const API = `https://api.github.com/repos/${C.owner}/${C.repo}/contents/`;
+  let TOKEN = null;
+  let postsIndex = null;      // parsed posts.json
+  let editingSlug = null;     // null = new post
+  let editingAbout = false;
+  let dirty = false;
+  const blobPreviews = {};    // path -> blob URL for images uploaded this session
+
+  const $ = id => document.getElementById(id);
+  const show = id => { ["keyscreen","listscreen","editscreen"].forEach(s => $(s).classList.toggle("hidden", s!==id)); };
+  const msg = (id, text, cls) => { const m = $(id); m.textContent = text; m.className = "msg" + (cls ? " " + cls : ""); };
+
+  // ---------- unicode-safe base64 ----------
+  const enc = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+  const dec = b => new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
+
+  // ---------- GitHub API ----------
+  async function gh(path, opts = {}) {
+    const r = await fetch(API + path + (opts.method ? "" : `?ref=${C.branch}&t=${Date.now()}`), {
+      method: opts.method || "GET",
+      headers: {
+        "Authorization": "Bearer " + TOKEN,
+        "Accept": "application/vnd.github+json",
+        ...(opts.method ? {"Content-Type": "application/json"} : {})
+      },
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    if (r.status === 404 && !opts.method) return null;
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      throw new Error(e.message || ("GitHub error " + r.status));
+    }
+    return r.json();
+  }
+  const getFile = path => gh(path);
+  async function putFile(path, contentB64, message) {
+    const existing = await getFile(path);
+    return gh(path, { method: "PUT", body: {
+      message, content: contentB64, branch: C.branch,
+      ...(existing && existing.sha ? {sha: existing.sha} : {})
+    }});
+  }
+  async function deleteFile(path, message) {
+    const existing = await getFile(path);
+    if (!existing) return;
+    return gh(path, { method: "DELETE", body: { message, sha: existing.sha, branch: C.branch }});
+  }
+
+  // ---------- key handling ----------
+  async function tryUnlock(token, silent) {
+    TOKEN = token;
+    if (!silent) msg("keymsg", "Checking your key…", "busy");
+    try {
+      const r = await fetch(`https://api.github.com/repos/${C.owner}/${C.repo}`, {
+        headers: {"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json"}
+      });
+      if (!r.ok) throw new Error(r.status === 401 ? "That key isn't valid. Check you copied all of it." : "Key works but can't see the site repository. Check the token's repository access.");
+      const repo = await r.json();
+      if (repo.permissions && !repo.permissions.push) throw new Error("This key can see the repo but can't write to it. It needs Contents: Read and write.");
+      if ($("remember").checked) localStorage.setItem("thr_key", TOKEN);
+      $("signout").classList.remove("hidden");
+      msg("keymsg", "", "");
+      await loadList();
+    } catch (e) {
+      TOKEN = null;
+      localStorage.removeItem("thr_key");
+      if (!silent) msg("keymsg", e.message, "err");
+      show("keyscreen");
+    }
+  }
+  $("unlock").onclick = () => { const k = $("keyinput").value.trim(); if (k) tryUnlock(k, false); };
+  $("keyinput").addEventListener("keydown", e => { if (e.key === "Enter") $("unlock").click(); });
+  $("signout").onclick = () => { localStorage.removeItem("thr_key"); location.reload(); };
+  const saved = localStorage.getItem("thr_key");
+  if (saved) { $("remember").checked = true; tryUnlock(saved, true); }
+
+  // ---------- post list ----------
+  async function loadList() {
+    show("listscreen");
+    msg("listmsg", "Loading…", "busy");
+    try {
+      const f = await getFile("posts/posts.json");
+      postsIndex = f ? JSON.parse(dec(f.content.replace(/\n/g,""))) : {posts:[]};
+      postsIndex.posts = postsIndex.posts || [];
+      postsIndex.posts.sort((a,b) => (b.date||"").localeCompare(a.date||""));
+      const list = $("postlist");
+      list.innerHTML = postsIndex.posts.length
+        ? postsIndex.posts.map(p => `
+            <div class="postrow" data-slug="${p.slug}">
+              <span class="t">${p.title || p.slug}</span>
+              <span class="status ${p.status==="answered"?"done":"open"}">${p.status==="answered"?"Answered":"Wondering"}</span>
+              <span class="d">${p.date || ""}</span>
+            </div>`).join("")
+        : `<p style="color:var(--navy-soft);padding:20px 0">No investigations yet. Start the first one.</p>`;
+      list.querySelectorAll(".postrow").forEach(el => el.onclick = () => openEditor(el.dataset.slug));
+      msg("listmsg", "", "");
+      const cats = [...new Set(postsIndex.posts.map(p => p.category).filter(Boolean))];
+      $("catlist").innerHTML = cats.map(c => `<option value="${c}">`).join("");
+    } catch (e) { msg("listmsg", e.message, "err"); }
+  }
+
+  // ---------- editor ----------
+  const slugify = s => s.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60);
+  $("f_title").addEventListener("input", () => {
+    if (!editingSlug && !editingAbout) $("f_slug").value = slugify($("f_title").value);
+    dirty = true;
+  });
+  ["f_question","f_category","f_summary","f_body","f_minutes","f_date"].forEach(id =>
+    $(id).addEventListener("input", () => dirty = true));
+
+  const TEMPLATE = `*Start with the story — the specific moment that made you wonder about this.*
+
+## The question
+
+What exactly am I trying to figure out, and why does it matter?
+
+## My hypothesis
+
+What I believed before doing any digging. (Keep this honest — it's the fun part to look back on.)
+
+## What's already known
+
+The history, the research, what smart people have found before me.
+
+<aside class="pullquote">One line worth remembering goes here.</aside>
+
+## What companies actually do
+
+How this plays out in the real world — products, prices, ads, design.
+
+## My own observations
+
+What I noticed, tested, measured, or sketched myself.
+
+## What surprised me
+
+The thing I didn't expect. The moment I changed my mind.
+
+## Conclusion — what I believe now
+
+The honest verdict. "I don't know yet" counts as a finding.
+
+## Sources
+
+- Author — *Title* (year)
+`;
+
+  async function openEditor(slug) {
+    editingAbout = false; editingSlug = slug || null; dirty = false;
+    $("metafields").classList.remove("hidden");
+    $("delete").classList.toggle("hidden", !slug);
+    $("edittitle").textContent = slug ? "Edit investigation" : "New investigation";
+    $("editsub").textContent = slug ? "" : "Fill in the question card, write the piece, hit publish.";
+    ["f_title","f_question","f_category","f_summary","f_slug","f_cover"].forEach(id => $(id).value = "");
+    $("f_body").value = slug ? "" : TEMPLATE; $("f_minutes").value = ""; $("f_method").value = "Research";
+    $("f_status").value = "wondering";
+    $("f_date").value = new Date().toISOString().slice(0,10);
+    $("f_slug").readOnly = !!slug;
+    hidePreview();
+    show("editscreen");
+    if (slug) {
+      msg("editmsg", "Loading…", "busy");
+      try {
+        const meta = postsIndex.posts.find(p => p.slug === slug) || {};
+        ["title","question","category","summary","cover"].forEach(k => $("f_"+k).value = meta[k] || "");
+        $("f_slug").value = slug;
+        $("f_method").value = meta.method || "Research";
+        $("f_status").value = meta.status || "wondering";
+        $("f_date").value = meta.date || "";
+        $("f_minutes").value = meta.minutes || "";
+        const f = await getFile("posts/" + slug + ".md");
+        $("f_body").value = f ? dec(f.content.replace(/\n/g,"")) : "";
+        msg("editmsg", "", "");
+      } catch (e) { msg("editmsg", e.message, "err"); }
+    }
+  }
+
+  async function openAbout() {
+    editingAbout = true; editingSlug = null; dirty = false;
+    $("metafields").classList.add("hidden");
+    $("delete").classList.add("hidden");
+    $("edittitle").textContent = "Edit the About page";
+    $("editsub").textContent = "Just the text — write it in Markdown and publish.";
+    hidePreview();
+    show("editscreen");
+    msg("editmsg", "Loading…", "busy");
+    try {
+      const f = await getFile("posts/about.md");
+      $("f_body").value = f ? dec(f.content.replace(/\n/g,"")) : "";
+      msg("editmsg", "", "");
+    } catch (e) { msg("editmsg", e.message, "err"); }
+  }
+
+  $("newpost").onclick = () => openEditor(null);
+  $("editabout").onclick = openAbout;
+  $("back").onclick = () => { if (!dirty || confirm("You have unpublished changes. Leave anyway?")) loadList(); };
+  window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ---------- toolbar ----------
+  document.querySelectorAll(".tbtn[data-md]").forEach(b => b.onclick = () => insertAtCursor($("f_body"), b.dataset.md));
+  function insertAtCursor(ta, text) {
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    ta.value = ta.value.slice(0,s) + text + ta.value.slice(e);
+    ta.focus(); ta.selectionStart = ta.selectionEnd = s + text.length;
+    dirty = true;
+  }
+
+  // ---------- preview ----------
+  let previewOn = false;
+  function hidePreview(){ previewOn = false; $("preview").style.display = "none"; $("f_body").style.display = ""; $("previewbtn").textContent = "👁 Preview"; }
+  $("previewbtn").onclick = () => {
+    previewOn = !previewOn;
+    if (previewOn) {
+      marked.setOptions({breaks:true});
+      $("preview").innerHTML = DOMPurify.sanitize(marked.parse($("f_body").value || "*Nothing written yet.*"));
+      $("preview").querySelectorAll("img").forEach(img => {
+        const rel = img.getAttribute("src");
+        if (blobPreviews[rel]) img.src = blobPreviews[rel];
+      });
+      $("preview").style.display = "block"; $("f_body").style.display = "none";
+      $("previewbtn").textContent = "✏️ Keep writing";
+    } else hidePreview();
+  };
+
+  // ---------- images ----------
+  let imgTarget = "body"; // or "cover"
+  $("imgbtn").onclick = () => { imgTarget = "body"; $("imgfile").click(); };
+  $("coverbtn").onclick = e => { e.preventDefault(); imgTarget = "cover"; $("imgfile").click(); };
+  $("coverclear").onclick = e => { e.preventDefault(); $("f_cover").value = ""; dirty = true; };
+  $("imgfile").onchange = async () => {
+    const file = $("imgfile").files[0];
+    if (!file) return;
+    $("imgfile").value = "";
+    if (file.size > 4 * 1024 * 1024) { msg("editmsg", "That image is over 4 MB. Resize it smaller (screenshots and phone photos usually need shrinking) and try again.", "err"); return; }
+    const slugPart = editingAbout ? "about" : ($("f_slug").value || "shared");
+    const clean = file.name.toLowerCase().replace(/[^a-z0-9.]+/g,"-").replace(/^-+|-+$/g,"");
+    const path = `images/${slugPart}/${Date.now()}-${clean}`;
+    msg("editmsg", "Uploading image…", "busy");
+    try {
+      const b64 = await new Promise((res, rej) => {
+        const fr = new FileReader();
+        fr.onload = () => res(fr.result.split(",")[1]);
+        fr.onerror = rej;
+        fr.readAsDataURL(file);
+      });
+      await putFile(path, b64, "Add image " + path);
+      blobPreviews[path] = URL.createObjectURL(file);
+      if (imgTarget === "cover") { $("f_cover").value = path; }
+      else insertAtCursor($("f_body"), `\n<figure>\n<img src="${path}" alt="describe the image">\n<figcaption>Write the caption here.</figcaption>\n</figure>\n`);
+      dirty = true;
+      msg("editmsg", "Image uploaded ✓ (it shows on the live site about a minute after you publish)", "ok");
+    } catch (e) { msg("editmsg", "Image upload failed: " + e.message, "err"); }
+  };
+
+  // ---------- save ----------
+  $("save").onclick = async () => {
+    try {
+      if (editingAbout) {
+        msg("editmsg", "Publishing…", "busy");
+        await putFile("posts/about.md", enc($("f_body").value), "Update About page");
+        dirty = false;
+        msg("editmsg", "Published ✓ — live in about a minute.", "ok");
+        return;
+      }
+      const title = $("f_title").value.trim();
+      if (!title) { msg("editmsg", "Give it a title first.", "err"); return; }
+      const slug = editingSlug || slugify($("f_slug").value || title);
+      if (!slug) { msg("editmsg", "Couldn't make a web address from that title — type one in the 'web address name' box.", "err"); return; }
+      if (!editingSlug && postsIndex.posts.some(p => p.slug === slug)) {
+        msg("editmsg", "A post with that web address already exists — change the 'web address name' box.", "err"); return;
+      }
+      msg("editmsg", "Publishing…", "busy");
+      await putFile("posts/" + slug + ".md", enc($("f_body").value), (editingSlug ? "Update" : "Add") + " post: " + title);
+      const prev = postsIndex.posts.find(p => p.slug === slug);
+      const entry = {
+        slug, title,
+        number: prev && prev.number ? prev.number : (Math.max(0, ...postsIndex.posts.map(p => p.number || 0)) + 1),
+        question: $("f_question").value.trim(),
+        category: $("f_category").value.trim() || "General",
+        method: $("f_method").value,
+        status: $("f_status").value,
+        date: $("f_date").value || new Date().toISOString().slice(0,10),
+        minutes: parseInt($("f_minutes").value) || undefined,
+        summary: $("f_summary").value.trim(),
+        cover: $("f_cover").value.trim() || undefined
+      };
+      Object.keys(entry).forEach(k => entry[k] === undefined && delete entry[k]);
+      const i = postsIndex.posts.findIndex(p => p.slug === slug);
+      if (i >= 0) postsIndex.posts[i] = {...postsIndex.posts[i], ...entry};
+      else postsIndex.posts.push(entry);
+      await putFile("posts/posts.json", enc(JSON.stringify(postsIndex, null, 2)), "Update index for: " + title);
+      editingSlug = slug; $("f_slug").readOnly = true; $("delete").classList.remove("hidden");
+      $("edittitle").textContent = "Edit investigation";
+      dirty = false;
+      msg("editmsg", "Published ✓ — live on the site in about a minute.", "ok");
+    } catch (e) { msg("editmsg", "Publish failed: " + e.message, "err"); }
+  };
+
+  // ---------- delete ----------
+  $("delete").onclick = async () => {
+    if (!editingSlug) return;
+    if (!confirm("Delete this investigation? This can't be undone from here.")) return;
+    try {
+      msg("editmsg", "Deleting…", "busy");
+      await deleteFile("posts/" + editingSlug + ".md", "Delete post: " + editingSlug);
+      postsIndex.posts = postsIndex.posts.filter(p => p.slug !== editingSlug);
+      await putFile("posts/posts.json", enc(JSON.stringify(postsIndex, null, 2)), "Remove from index: " + editingSlug);
+      dirty = false;
+      await loadList();
+    } catch (e) { msg("editmsg", "Delete failed: " + e.message, "err"); }
+  };
+})();
+</script>
+</body>
+</html>

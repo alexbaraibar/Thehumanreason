@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Human Reason — a laboratory for understanding why people decide</title>
+<meta name="description" content="One piece of work each week, built around a question about why people make the decisions they make.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231B2A4A'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' fill='%23C9A24B' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="blob a"></div>
+  <div class="blob b"></div>
+  <div class="blob c"></div>
+  <div class="blob d"></div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html"><span class="mark">R</span> The Human Reason</a>
+      <div class="nav-links">
+        <a href="index.html#map">The Map</a>
+        <a href="index.html#method">Method</a>
+        <a href="about.html">About</a>
+        <a class="nav-cta" href="about.html">Start here</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-glass">
+        <span class="eyebrow">A laboratory for decisions</span>
+        <h1>Understanding <em>why</em> people choose what they choose.</h1>
+        <p class="lede">One piece of work each week, built around a question I've genuinely been wondering about — answered with research, books, interviews, or my own experiments. Shown as a case study, thinking and all.</p>
+        <div class="hero-cta">
+          <a href="#map" class="btn-primary">Explore the map</a>
+          <a href="about.html" class="btn-ghost">What this is →</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="wrap">
+    <section class="sec" id="featured-sec" style="display:none">
+      <div class="sec-head"><h2>Latest investigation</h2></div>
+      <a class="feature" id="featured" href="#"></a>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="sec" id="map">
+      <div class="sec-head">
+        <h2>The map so far</h2>
+        <p>Not a blog. A growing map of how I've learned to understand people — one question at a time.</p>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" style="display:none">The first investigation is being written. Check back soon.</div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="sec" id="method">
+      <div class="sec-head">
+        <h2>How each question gets answered</h2>
+        <p>The tool changes with the question. The habit doesn't.</p>
+      </div>
+      <div class="method">
+        <div class="m"><div class="n">01</div><h4>Read the research</h4><p>Start with what psychology already knows — then check if it holds up.</p></div>
+        <div class="m"><div class="n">02</div><h4>Run an experiment</h4><p>Small, honest tests. Real people, real numbers, no cherry-picking.</p></div>
+        <div class="m"><div class="n">03</div><h4>Talk to someone</h4><p>Interviews with people who lived the decision I'm trying to understand.</p></div>
+        <div class="m"><div class="n">04</div><h4>Show the thinking</h4><p>Sketches, data, and the moments I got it wrong. Including "I don't know yet."</p></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot">
+        <a class="brand" href="index.html"><span class="mark">R</span> The Human Reason</a>
+        <p>A weekly lab for understanding why people decide. · <a href="admin.html">✎</a></p>
+      </div>
+    </div>
+  </footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const METHOD_EMOJI = {"Experiment":"🧪","Research":"📄","Interview":"🎙","Book":"📚","Teardown":"✏️","Essay":"🖋","Other":"🔍"};
+
+  fetch("posts/posts.json?t=" + Date.now())
+    .then(r => r.ok ? r.json() : {posts:[]})
+    .then(data => render((data.posts || []).slice().sort((a,b) => (b.date||"").localeCompare(a.date||""))))
+    .catch(() => render([]));
+
+  function render(posts){
+    // ---- stats ----
+    const answered = posts.filter(p => p.status === "answered").length;
+    const open = posts.length - answered;
+    const experiments = posts.filter(p => (p.method||"") === "Experiment").length;
+    const statsEl = document.getElementById("stats");
+    if (posts.length){
+      statsEl.innerHTML =
+        `<div class="stat"><b>${posts.length}</b><span>question${posts.length===1?"":"s"} asked</span></div>` +
+        `<div class="stat"><b>${answered}</b><span>answered</span></div>` +
+        `<div class="stat"><b class="gold">${open}</b><span>still wondering</span></div>` +
+        (experiments ? `<div class="stat"><b>${experiments}</b><span>experiment${experiments===1?"":"s"} run</span></div>` : "");
+    }
+
+    // ---- featured (latest) ----
+    if (posts.length){
+      const f = posts[0];
+      const sec = document.getElementById("featured-sec");
+      const el = document.getElementById("featured");
+      sec.style.display = "";
+      el.href = "post.html?p=" + encodeURIComponent(f.slug);
+      const coverStyle = f.cover
+        ? `style="background-image:linear-gradient(135deg,rgba(27,42,74,.55),rgba(176,135,59,.35)),url('${esc(f.cover)}')" class="img has-cover"`
+        : `class="img"`;
+      const fnum = f.number ? `Question #${String(f.number).padStart(3,"0")} · ` : "";
+      el.innerHTML =
+        `<div ${coverStyle}>${f.cover ? "" : `<div class="glassnote">${esc(f.pull || f.question || f.title)}</div>`}</div>` +
+        `<div class="body">
+          <span class="cat">${fnum}${esc(f.category)} · ${esc(f.method)}${f.minutes ? " · " + esc(f.minutes) + " min" : ""}</span>
+          <h3>${esc(f.title)}</h3>
+          <p>${esc(f.summary || "")}</p>
+          <span class="readlink">Read the case study →</span>
+        </div>`;
+    }
+
+    // ---- filter chips ----
+    const cats = [...new Set(posts.map(p => p.category).filter(Boolean))];
+    const chipsEl = document.getElementById("chips");
+    let active = "All";
+    if (cats.length > 1){
+      const all = ["All", ...cats];
+      chipsEl.innerHTML = all.map(c => `<button class="chip${c==="All"?" active":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+      chipsEl.addEventListener("click", e => {
+        const b = e.target.closest(".chip"); if(!b) return;
+        active = b.dataset.c;
+        chipsEl.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === b));
+        drawGrid();
+      });
+    }
+
+    // ---- grid ----
+    function drawGrid(){
+      const show = active === "All" ? posts : posts.filter(p => p.category === active);
+      const grid = document.getElementById("grid");
+      document.getElementById("empty").style.display = show.length ? "none" : "";
+      grid.innerHTML = show.map(p => `
+        <a class="card" href="post.html?p=${encodeURIComponent(p.slug)}">
+          ${p.cover ? `<div class="cover" style="background-image:url('${esc(p.cover)}')"></div>` : ""}
+          <div class="cbody">
+            <span class="cat">${p.number ? `<span class="qnum">#${String(p.number).padStart(3,"0")}</span> · ` : ""}${esc(p.category)} · ${esc(p.method)}</span>
+            <div class="q">${esc(p.question || p.title)}</div>
+            <div class="meta">
+              <span class="tag">${METHOD_EMOJI[p.method] || "🔍"} ${esc(p.method)}</span>
+              <span class="status ${p.status==="answered"?"done":"open"}">
+                <span class="dot ${p.status==="answered"?"done":"open"}"></span>${p.status==="answered"?"Answered":"Still wondering"}
+              </span>
+            </div>
+          </div>
+        </a>`).join("");
+    }
+    drawGrid();
+    if (!posts.length) document.getElementById("empty").style.display = "";
+  }
+})();
+</script>
+</body>
+</html>

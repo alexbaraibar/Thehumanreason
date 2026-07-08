@@ -1,0 +1,17 @@
+{
+  "posts": [
+    {
+      "slug": "welcome-to-the-lab",
+      "title": "Welcome to the lab",
+      "question": "Can a website become a map of how someone learns to understand people?",
+      "category": "Meta",
+      "method": "Essay",
+      "status": "wondering",
+      "date": "2026-07-08",
+      "minutes": 3,
+      "summary": "What this place is, what it isn't, and the rule that governs everything published here: one honest question per week, answered in the open.",
+      "cover": "",
+      "pull": "Don't chase views. Chase better questions."
+    }
+  ]
+}
